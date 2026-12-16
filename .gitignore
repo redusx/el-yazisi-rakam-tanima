@@ -1,0 +1,11 @@
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+
+# Eğitilmiş model dosyaları (büyük, repoya konmaz; 02 notebook'u yeniden üretir)
+model/*.keras
+model/*.h5
+
+# macOS
+.DS_Store
