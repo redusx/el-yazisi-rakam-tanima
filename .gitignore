@@ -3,8 +3,8 @@ __pycache__/
 .ipynb_checkpoints/
 *.pyc
 
-# Eğitilmiş model dosyaları (büyük, repoya konmaz; 02 notebook'u yeniden üretir)
-model/*.keras
+# Eski formattaki model dosyaları
+# (rakam_cnn.keras repoda tutuluyor: 1.5 MB, 03 notebook'u eğitim yapmadan çalışabilsin diye)
 model/*.h5
 
 # macOS

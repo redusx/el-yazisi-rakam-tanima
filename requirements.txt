@@ -1,5 +1,6 @@
-numpy
-opencv-python
-matplotlib
-tensorflow
-ipykernel
+# Projenin test edildiği sürümler (Python 3.10)
+numpy==2.2.6
+opencv-python==5.1.0.95
+matplotlib==3.10.9
+tensorflow==2.22.0
+ipykernel==7.3.0

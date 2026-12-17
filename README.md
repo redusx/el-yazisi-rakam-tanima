@@ -26,14 +26,14 @@ Fotoğraf → Gri seviye → Eşikleme → Morfolojik temizlik → Kırpma → 2
 ```
 el-yazisi-rakam-tanima/
 ├── 01_on_isleme.ipynb       → Fotoğrafı MNIST formatına (28×28) getiren ön işleme adımları
-├── 02_model_egitimi.ipynb   → MNIST veri setiyle CNN eğitimi            (19 Aralık)
-├── 03_tahmin.ipynb          → Kendi el yazısıyla uçtan uca test          (22 Aralık)
+├── 02_model_egitimi.ipynb   → MNIST veri setiyle CNN eğitimi            (17 Aralık)
+├── 03_tahmin.ipynb          → Kendi el yazısıyla uçtan uca test          (18 Aralık)
 ├── sentetik_ornek_uret.py   → Test için yapay "kağıt fotoğrafı" üretici
 ├── ornekler/
 │   ├── sentetik/            → Yapay üretilmiş test görüntüleri
 │   └── gercek/              → Telefonla çekilmiş gerçek el yazısı fotoğrafları
 ├── ciktilar/                → Notebook'ların kaydettiği görseller
-└── model/                   → Eğitilmiş model (repoya konmaz)
+└── model/                   → Eğitilmiş model (rakam_cnn.keras)
 ```
 
 ## Kurulum ve Çalıştırma
@@ -58,8 +58,20 @@ Ardından notebook'ları sırasıyla (01 → 02 → 03) Jupyter'de açıp `dgc_p
   - Rakamın sınırlarını bulup kırpma, MNIST formatına (20×20 rakam, 28×28 tuval) getirme
   - Tüm adımları tek fonksiyonda toplama: `rakami_hazirla()`
 
-### 2. Aşama (19 Aralık): Model eğitimi
-_Yapılacak_
+### 2. Aşama (17 Aralık): Model eğitimi
+- `02_model_egitimi.ipynb`:
+  - MNIST veri seti: 54.000 eğitim / 6.000 doğrulama / 10.000 test
+  - CNN: 2 evrişim + 2 max pooling + 64 nöronlu gizli katman + 10 çıkışlı softmax (121.930 parametre)
+  - Early stopping ile eğitim (en iyi epoch'un ağırlıkları geri yüklenir)
+  - **Test doğruluğu: %98,78** (10.000 test görüntüsünden 122'si yanlış)
+  - Karmaşıklık matrisi, yanlış tahmin örnekleri
+  - İlk evrişim katmanının feature map'leri ve öğrenilmiş kernel'leri
+- Eğitilen model `model/rakam_cnn.keras` olarak kaydedildi (03 notebook'u yeniden eğitmeden kullanır)
+- Ön işlemeden geçen 10 sentetik rakamın 10'u da doğru tahmin edildi
 
-### 3. Aşama (22 Aralık): Uçtan uca test ve sonuçlar
+| Eğitim grafikleri | Karmaşıklık matrisi |
+|---|---|
+| ![Eğitim](ciktilar/egitim_grafikleri.png) | ![Karmaşıklık](ciktilar/karmasiklik_matrisi.png) |
+
+### 3. Aşama (18 Aralık): Uçtan uca test ve sonuçlar
 _Yapılacak_
