@@ -23,12 +23,16 @@ def boyutu_sabitle(gri_goruntu: np.ndarray, uzun_kenar: int = HEDEF_UZUN_KENAR) 
 
 
 def rakami_hazirla(gri_goruntu: np.ndarray, block_size: int = 75, c_degeri: int = 15,
-                   kernel_boyutu: int = 3) -> dict:
+                   kernel_boyutu: int = 3, kenar_filtresi: bool = True,
+                   kalinlastir: bool = True) -> dict:
     """Kağıda yazılmış rakam fotoğrafını MNIST formatına (28x28, siyah zemin,
     beyaz rakam, 0-1 aralığı) getirir.
 
     Her ara adımın görüntüsü de sözlük (dict) içinde döndürülür ki
     notebook'ta yan yana gösterilebilsin.
+
+    kenar_filtresi ve kalinlastir parametreleri, bu iki adımın sonuca katkısını
+    ölçmek için kapatılabilir (03_tahmin.ipynb'deki karşılaştırma).
     """
     gri_goruntu = boyutu_sabitle(gri_goruntu)
     adimlar = {"1_gri": gri_goruntu}
@@ -56,8 +60,9 @@ def rakami_hazirla(gri_goruntu: np.ndarray, block_size: int = 75, c_degeri: int 
     adimlar["3_morfoloji"] = kapanmis
 
     # Opening'in silemeyeceği kadar büyük lekeler kalabilir.
-    # Birbirine değen beyaz pikseller bir "bileşen" oluşturur; en büyük bileşen rakamdır.
-    rakam_maskesi = en_buyuk_bileseni_al(kapanmis)
+    # Birbirine değen beyaz pikseller bir "bileşen" oluşturur. Görüntünün kenarına
+    # değmeyen en büyük bileşen rakamdır (kenara değenler kağıt kenarı, masa vb.).
+    rakam_maskesi = en_buyuk_bileseni_al(kapanmis, kenar_filtresi)
     adimlar["4_en_buyuk_bilesen"] = rakam_maskesi
 
     # Hafta 7: koordinat arama. Beyaz piksellerin satır ve sütunlarını bulup
@@ -72,29 +77,75 @@ def rakami_hazirla(gri_goruntu: np.ndarray, block_size: int = 75, c_degeri: int 
     kare = kareye_tamamla(kirpilmis)
     adimlar["6_kare"] = kare
 
+    # Hafta 4: dilation. İnce uçlu kalemle yazılan rakam, 20x20'ye küçülünce 1 piksellik
+    # silik bir ize döner. MNIST'teki çizgiler ise rakam boyunun ~%14'ü kalınlığında.
+    # Çizgiyi bu orana gelene kadar kalınlaştırıyoruz.
+    kalin = cizgiyi_kalinlastir(kare) if kalinlastir else kare
+    adimlar["7_kalinlastirma"] = kalin
+
     # Hafta 3: resize. MNIST'te rakam 20x20'lik bir alana sığdırılıp
     # 28x28'lik tuvalin ortasına konur (kenarlarda 4'er piksel boşluk).
-    kucuk = cv2.resize(kare, (20, 20), interpolation=cv2.INTER_AREA)
+    kucuk = cv2.resize(kalin, (20, 20), interpolation=cv2.INTER_AREA)
     tuval = np.zeros((28, 28), dtype=np.uint8)  # Hafta 6: siyah matris
     tuval[4:24, 4:24] = kucuk
-    adimlar["7_mnist_28x28"] = tuval
+    adimlar["8_mnist_28x28"] = tuval
 
     # Hafta 4: normalizasyon, piksel değerleri 0-255 yerine 0-1 aralığında
     adimlar["sonuc"] = tuval.astype(np.float32) / 255.0
     return adimlar
 
 
-def en_buyuk_bileseni_al(ikili_goruntu: np.ndarray) -> np.ndarray:
-    """Siyah-beyaz görüntüde birbirine bağlı en büyük beyaz bölgeyi bırakır,
-    geri kalan her şeyi siyaha boyar."""
+MNIST_KALINLIK_ORANI = 0.14  # MNIST'te çizgi kalınlığı / rakam boyu (2000 görüntünün medyanı)
+
+
+def en_buyuk_bileseni_al(ikili_goruntu: np.ndarray, kenar_filtresi: bool = True) -> np.ndarray:
+    """Siyah-beyaz görüntüde, görüntünün kenarına değmeyen en büyük beyaz bölgeyi
+    bırakır, geri kalan her şeyi siyaha boyar."""
     bilesen_sayisi, etiketler, istatistikler, _ = cv2.connectedComponentsWithStats(ikili_goruntu)
     if bilesen_sayisi <= 1:  # 0 numaralı etiket arka plandır; başka bileşen yoksa
         return ikili_goruntu
-    alanlar = istatistikler[1:, cv2.CC_STAT_AREA]  # arka planı (0) atlıyoruz
-    en_buyuk = 1 + int(np.argmax(alanlar))
+
+    yukseklik, genislik = ikili_goruntu.shape
+    adaylar = []
+    for etiket in range(1, bilesen_sayisi):  # 0 = arka plan, atlıyoruz
+        x, y, w, h, alan = istatistikler[etiket]
+        kenara_degiyor = x == 0 or y == 0 or x + w == genislik or y + h == yukseklik
+        if not (kenar_filtresi and kenara_degiyor):
+            adaylar.append((alan, etiket))
+
+    if adaylar:
+        en_buyuk = max(adaylar)[1]
+    else:  # her parça kenara değiyorsa (rakam kenara taşmışsa) kenar kuralını uygulamıyoruz
+        en_buyuk = 1 + int(np.argmax(istatistikler[1:, cv2.CC_STAT_AREA]))
+
     maske = np.zeros_like(ikili_goruntu)
     maske[etiketler == en_buyuk] = 255
     return maske
+
+
+def cizgi_kalinligi(ikili_goruntu: np.ndarray) -> float:
+    """Beyaz çizginin piksel cinsinden yaklaşık kalınlığını ölçer.
+
+    distanceTransform her beyaz pikselin en yakın siyah piksele uzaklığını verir.
+    Çizginin tam ortasındaki pikseller, kalınlığın yarısı kadar uzaktadır.
+    En uzak %10'luk dilimin değerini 2 ile çarparak kalınlığı buluyoruz."""
+    uzakliklar = cv2.distanceTransform((ikili_goruntu > 0).astype(np.uint8), cv2.DIST_L2, 3)
+    return 2 * float(np.percentile(uzakliklar[uzakliklar > 0], 90))
+
+
+def cizgiyi_kalinlastir(kare: np.ndarray, hedef_oran: float = MNIST_KALINLIK_ORANI) -> np.ndarray:
+    """Çizgiyi, kalınlığı rakam boyunun hedef_oran'ı olana kadar dilation ile kalınlaştırır.
+    Çizgi zaten yeterince kalınsa görüntüyü değiştirmez."""
+    hedef = hedef_oran * kare.shape[0]
+    eksik = hedef - cizgi_kalinligi(kare)
+    if eksik < 1:
+        return kare
+    # kxk'lık kernel ile dilation çizgiyi k-1 piksel kalınlaştırır
+    k = int(round(eksik)) + 1
+    # Kenardaki çizgiler kalınlaşırken görüntünün dışına taşmasın diye önce etrafa siyah pay ekliyoruz
+    payli = cv2.copyMakeBorder(kare, k, k, k, k, cv2.BORDER_CONSTANT, value=0)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))  # yuvarlak uçlu kalem gibi
+    return cv2.dilate(payli, kernel)
 
 
 def kareye_tamamla(goruntu: np.ndarray) -> np.ndarray:

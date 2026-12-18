@@ -6,8 +6,18 @@ Kağıda elle yazılmış bir rakamın fotoğrafını alıp **klasik görüntü 
 ardından **Evrişimli Sinir Ağı (CNN)** ile hangi rakam olduğunu tahmin eden bir sistem.
 
 ```
-Fotoğraf → Gri seviye → Eşikleme → Morfolojik temizlik → Kırpma → 28×28 → CNN → Tahmin
+Fotoğraf → Gri seviye → Eşikleme → Morfolojik temizlik → En büyük parça → Kırpma → Kalınlaştırma → 28×28 → CNN → Tahmin
 ```
+
+## Sonuçlar
+
+| Veri | Doğruluk |
+|---|---|
+| MNIST test seti (10.000 görüntü) | **%98,78** |
+| Sentetik test görüntüleri (10) | 10/10 |
+| Telefonla çekilmiş gerçek el yazısı fotoğrafları (10) | **9/10** |
+
+![Gerçek fotoğraflarda tahminler](ciktilar/gercek_tahminler.png)
 
 ## Derste İşlenen Konularla İlişkisi
 
@@ -15,7 +25,7 @@ Fotoğraf → Gri seviye → Eşikleme → Morfolojik temizlik → Kırpma → 2
 |---|---|
 | Görüntüyü okuma, gri seviyeye çevirme | Hafta 2 |
 | Kırpma, yeniden boyutlandırma (resize) | Hafta 2-3 |
-| Erosion, dilation, opening, closing ile gürültü temizleme | Hafta 4-5 |
+| Erosion, dilation, opening, closing ile gürültü temizleme; dilation ile çizgi kalınlaştırma | Hafta 4-5 |
 | Boş (siyah) matris oluşturma, koordinat arama | Hafta 6-7 |
 | Global, Otsu ve adaptive eşikleme | Hafta 10 |
 | Yapay sinir ağı katmanları, train / validation / test ayrımı | Hafta 11 |
@@ -74,4 +84,29 @@ Ardından notebook'ları sırasıyla (01 → 02 → 03) Jupyter'de açıp `dgc_p
 | ![Eğitim](ciktilar/egitim_grafikleri.png) | ![Karmaşıklık](ciktilar/karmasiklik_matrisi.png) |
 
 ### 3. Aşama (18 Aralık): Uçtan uca test ve sonuçlar
-_Yapılacak_
+- `03_tahmin.ipynb`: ön işleme + CNN, telefonla çekilmiş 10 gerçek fotoğrafla uçtan uca test
+- Gerçek fotoğraflar, sentetik görüntülerde olmayan iki sorun ortaya çıkardı; `on_isleme.py` ve
+  `01_on_isleme.ipynb` bu iki adımla güncellendi:
+  - **Kenar filtresi:** Fotoğraftaki masa / kağıt kenarı rakamdan büyük bir parça oluşturup rakam yerine
+    seçiliyordu. Artık görüntünün kenarına değen parçalar aday sayılmıyor.
+  - **Çizgi kalınlaştırma:** İnce uçlu kalemle yazılan rakam 28×28'de silik bir ize dönüşüyordu. Çizgi kalınlığı
+    `distanceTransform` ile ölçülüp MNIST'teki orana (rakam boyunun ~%14'ü) gelene kadar dilation uygulanıyor.
+- Ön işleme adımlarının gerçek fotoğraflardaki katkısı:
+
+| Ön işleme | Doğru |
+|---|---|
+| Hiç yok (sadece 28×28'e küçültme) | 2/10 |
+| Eşikleme + morfoloji + en büyük parça + kırpma | 5/10 |
+| + Kenar filtresi | 7/10 |
+| + Çizgi kalınlaştırma | **9/10** |
+
+![Ön işlemenin katkısı](ciktilar/on_isleme_katkisi.png)
+
+- **Hata analizi:** Yanlış tahmin edilen tek rakam 4 (%95 güvenle 6). Alt kısmı kıvrık yazılan bu 4, MNIST'teki
+  4'lerden çok 6'lara benziyor; bu ön işlemenin değil, eğitim verisinin (MNIST yazı stilleri) sınırı.
+
+**Sistemin sınırları:** Fotoğrafta tek rakam olmalı ve rakam görüntünün kenarına değmemeli; MNIST'ten çok farklı
+yazı stillerinde (kıvrık 4, çizgili 7) hata olasılığı artar.
+
+**Geliştirme fikirleri:** Kendi el yazısı örnekleriyle ek eğitim (fine-tuning), eğitimde veri artırma
+(data augmentation), tek fotoğrafta birden fazla rakam okuma.
