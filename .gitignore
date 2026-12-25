@@ -1,11 +1,16 @@
 # Python / Jupyter
 __pycache__/
 .ipynb_checkpoints/
+.pytest_cache/
 *.pyc
 
 # Eski formattaki model dosyaları
-# (rakam_cnn.keras repoda tutuluyor: 1.5 MB, 03 notebook'u eğitim yapmadan çalışabilsin diye)
+# (.keras dosyaları repoda tutuluyor, en büyüğü 1.5 MB: notebook'lar yeniden eğitmeden çalışabilsin diye)
 model/*.h5
 
 # macOS
 .DS_Store
+
+# Puan okuyucunun bu bilgisayarda tuttuğu dosyalar: tanımlanan sınavlar ve kurulan paketler
+sinavlar/
+.ortam/

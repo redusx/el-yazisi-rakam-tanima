@@ -1,0 +1,24 @@
+# Ekranın ayarları (Streamlit bu dosyayı kendisi okur)
+
+[server]
+address = "localhost"       # araç yalnızca bu bilgisayardan açılır
+maxUploadSize = 50          # bir fotoğraf en fazla 50 MB
+fileWatcherType = "none"    # yalnızca kod yazarken gereken dosya izleme kapalı
+showEmailPrompt = false     # ilk açılışta e-posta sorma
+
+[browser]
+gatherUsageStats = false    # kullanım istatistiği gönderme
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2447A8"              # tükenmez kalem mavisi
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F5FA"
+textColor = "#1D2B4F"                 # mürekkep
+borderColor = "#C9D6E4"               # kareli kâğıdın çizgisi
+baseRadius = "4px"
+headingFontWeights = [700, 600, 600]
+headingFontSizes = ["1.9rem", "1.35rem", "1.1rem"]

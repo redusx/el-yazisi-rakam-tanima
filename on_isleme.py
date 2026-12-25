@@ -3,6 +3,9 @@
 # 01_on_isleme.ipynb notebook'unda adım adım anlatılan işlemlerin hepsi burada
 # tek bir fonksiyonda (rakami_hazirla) toplanmıştır. Böylece 03_tahmin.ipynb
 # notebook'u aynı kodu tekrar yazmadan kullanabilir.
+#
+# Son kısmı (rakamı 28x28'e getirme) maskeyi_28x28_yap fonksiyonunda: sınav formundaki
+# kutuları okuyan oku.py da aynı adımları kullanır.
 
 import cv2
 import numpy as np
@@ -24,7 +27,7 @@ def boyutu_sabitle(gri_goruntu: np.ndarray, uzun_kenar: int = HEDEF_UZUN_KENAR) 
 
 def rakami_hazirla(gri_goruntu: np.ndarray, block_size: int = 75, c_degeri: int = 15,
                    kernel_boyutu: int = 3, kenar_filtresi: bool = True,
-                   kalinlastir: bool = True) -> dict:
+                   kalinlastir: bool = True, ortala: bool = False) -> dict:
     """Kağıda yazılmış rakam fotoğrafını MNIST formatına (28x28, siyah zemin,
     beyaz rakam, 0-1 aralığı) getirir.
 
@@ -33,6 +36,8 @@ def rakami_hazirla(gri_goruntu: np.ndarray, block_size: int = 75, c_degeri: int 
 
     kenar_filtresi ve kalinlastir parametreleri, bu iki adımın sonuca katkısını
     ölçmek için kapatılabilir (03_tahmin.ipynb'deki karşılaştırma).
+    ortala, sonradan eklenen ağırlık merkezi adımını açar. Varsayılanı kapalı; böylece
+    ilk aşamanın notebook'ları (01-03) hep aynı sonucu verir.
     """
     gri_goruntu = boyutu_sabitle(gri_goruntu)
     adimlar = {"1_gri": gri_goruntu}
@@ -65,6 +70,20 @@ def rakami_hazirla(gri_goruntu: np.ndarray, block_size: int = 75, c_degeri: int 
     rakam_maskesi = en_buyuk_bileseni_al(kapanmis, kenar_filtresi)
     adimlar["4_en_buyuk_bilesen"] = rakam_maskesi
 
+    adimlar.update(maskeyi_28x28_yap(rakam_maskesi, kalinlastir, ortala))
+    return adimlar
+
+
+MNIST_KALINLIK_ORANI = 0.14  # MNIST'te çizgi kalınlığı / rakam boyu (2000 görüntünün medyanı)
+MNIST_MERKEZ = 14            # MNIST'te rakamın ağırlık merkezinin bulunduğu piksel (60.000 görüntünün ortalaması)
+
+
+def maskeyi_28x28_yap(rakam_maskesi: np.ndarray, kalinlastir: bool = True,
+                      ortala: bool = False) -> dict:
+    """Siyah zemin üzerindeki beyaz rakamı MNIST formatına (28x28) getirir.
+    Ara adımları da sözlük içinde döndürür."""
+    adimlar = {}
+
     # Hafta 7: koordinat arama. Beyaz piksellerin satır ve sütunlarını bulup
     # Hafta 2: rakamın etrafından kırpıyoruz
     satirlar, sutunlar = np.where(rakam_maskesi == 255)
@@ -88,6 +107,8 @@ def rakami_hazirla(gri_goruntu: np.ndarray, block_size: int = 75, c_degeri: int 
     kucuk = cv2.resize(kalin, (20, 20), interpolation=cv2.INTER_AREA)
     tuval = np.zeros((28, 28), dtype=np.uint8)  # Hafta 6: siyah matris
     tuval[4:24, 4:24] = kucuk
+    if ortala:
+        tuval = agirlik_merkezini_ortala(tuval)
     adimlar["8_mnist_28x28"] = tuval
 
     # Hafta 4: normalizasyon, piksel değerleri 0-255 yerine 0-1 aralığında
@@ -95,7 +116,17 @@ def rakami_hazirla(gri_goruntu: np.ndarray, block_size: int = 75, c_degeri: int 
     return adimlar
 
 
-MNIST_KALINLIK_ORANI = 0.14  # MNIST'te çizgi kalınlığı / rakam boyu (2000 görüntünün medyanı)
+def agirlik_merkezini_ortala(tuval: np.ndarray) -> np.ndarray:
+    """Hafta 3: kaydırma. Rakamı, ağırlık merkezi MNIST'tekiyle aynı piksele gelecek şekilde kaydırır.
+
+    MNIST hazırlanırken rakamlar kutularının ortasına göre değil, ağırlık merkezlerine göre
+    yerleştirilmiş. Örneğin 7'nin mürekkebi üstte ve sağda toplandığı için kutusu ortada durmaz."""
+    m = cv2.moments(tuval)  # m00: toplam beyazlık, m10/m00: yatay merkez, m01/m00: dikey merkez
+    dx = round(MNIST_MERKEZ - m["m10"] / m["m00"])
+    dy = round(MNIST_MERKEZ - m["m01"] / m["m00"])
+    # Hafta 6: kaydırma matrisi [[1, 0, dx], [0, 1, dy]]
+    kaydirma = np.float32([[1, 0, dx], [0, 1, dy]])
+    return cv2.warpAffine(tuval, kaydirma, (28, 28))
 
 
 def en_buyuk_bileseni_al(ikili_goruntu: np.ndarray, kenar_filtresi: bool = True) -> np.ndarray:
