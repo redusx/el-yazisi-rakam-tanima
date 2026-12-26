@@ -9,7 +9,7 @@
 #   - Kağıtta küçük lekeler / noktalar olabilir
 #   - Rakam tam ortada ve düz durmayabilir
 #
-# Kullanım:  python sentetik_ornek_uret.py
+# Kullanım:  python yapay_ornek/sentetik_ornek_uret.py
 
 import os
 

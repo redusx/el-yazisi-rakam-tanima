@@ -1,6 +1,7 @@
 # Tasarım: Sınav Kâğıdı Puan Okuyucu
 
-> **Durum:** onaylandı (24 Aralık 2026) · 1., 2. ve 3. aşamanın kodu yazıldı (25 Aralık) · gerçek formla deneme bekleniyor
+> **Durum:** onaylandı (24 Aralık 2026) · 1., 2. ve 3. aşamanın kodu yazıldı (25 Aralık), kod
+> sadeleştirildi (27 Aralık) · gerçek formla deneme bekleniyor
 > **Sorunun kaynakları:** [arastirma.md](arastirma.md)
 
 ## 1. Ne yapacağız, neden?
@@ -57,9 +58,9 @@ Sınıf listesi yüklenmezse araç yine çalışır, ama okunan numara "doğrula
 | 1 | Griye çevirme | Fotoğraf gri seviyede okunur | Hafta 2 |
 | 2 | Formu bulma | Dört ArUco işareti aranır | Yeni konu |
 | 3 | Düzeltme | İşaretlerin köşelerinden perspektif düzeltilir, form 1800 × 460 piksele getirilir (10 piksel = 1 mm) | Hafta 3'ün devamı, yeni konu |
-| 4 | Kutuları kesme | Yerleri bilinir; kâğıt kıvrıksa kutu 3 mm'ye kadar kaydırılıp basılı çizgisine oturtulur. Çizgiler yerinde değilse kâğıt çok kıvrıktır, okunmaz. Kutu çizgisi girmesin diye 1 mm içeriden kırpılır | Hafta 2, 7 |
+| 4 | Kutuları kesme | Yerleri bilinir; kâğıt kıvrıksa kutu 3 mm'ye kadar kaydırılıp basılı çizgisine oturtulur. Kutu çizgisi girmesin diye 1 mm içeriden kırpılır | Hafta 2, 7 |
 | 5 | Eşikleme | Kâğıdın aydınlığı closing ile bulunup görüntü ona bölünür (keskin gölge ve karanlık için), sonra adaptive eşikleme | Hafta 4-5, 10 |
-| 6 | Rakamlara ayırma | Bağlı parçalar soldan sağa sıralanır, lekeler ve çizgi kalıntıları atılır. 5'in ayrı yazılmış üst çizgisi gövdesine katılır. Numara kutusunda bütün parçalar tek rakamdır | Hafta 4-5 |
+| 6 | Rakamlara ayırma | Bağlı parçalar soldan sağa sıralanır, lekeler atılır. 5'in ayrı yazılmış üst çizgisi gövdesine katılır. Numara kutusunda bütün parçalar tek rakamdır | Hafta 4-5 |
 | 7 | 28×28'e getirme | `on_isleme.py`'deki kareye tamamlama, kalınlaştırma ve küçültme; ek olarak ağırlık merkezine göre ortalama | Hafta 3-6 |
 | 8 | Rakamı tanıma | CNN, her rakam için 0-9 olasılığı verir. İkinci, küçük bir CNN parçada birbirine değen rakamlar olup olmadığına bakar | Hafta 11-12 |
 | 9 | Kontrol | Bölüm 5'teki kurallar | |
@@ -79,23 +80,21 @@ görülen bir açık yüzünden eklendi (bölüm 5).
 
 | Durum | Ne zaman? | Öğretmene ne denir? |
 |---|---|---|
-| **Yeniden çek** | Dört işaretten biri bulunamadı, kâğıt çok kıvrık ya da dosya açılamadı | "Formun dört köşesi de fotoğrafta görünmeli", "Kâğıt çok kıvrık. Düzleştirip yeniden çek." |
+| **Yeniden çek** | Fotoğrafta tam dört işaret yok ya da dosya açılamadı | "Fotoğrafta tek form olmalı ve dört köşesi de görünmeli. Yeniden çek." |
 | **Başka form** | Formdaki soru sayısı, seçilen sınavınkinden farklı | "Bu form 5 soruluk, seçtiğin sınav 10 soruluk" |
-| **Kontrol et** | Boş kutu, okunamayan bir iz (virgül, çizgi, karalama), birbirine değen rakamlar, en yüksek puanı aşan puan, tutmayan toplam, birbirini götürmüş olabilecek iki okuma hatası, kesinleşmeyen öğrenci ya da aynı öğrenciye denk gelen iki kâğıt | Nedeni ve ilgili kutunun görüntüsü |
+| **Kontrol et** | Boş kutu, birbirine değen rakamlar, en yüksek puanı aşan puan, tutmayan toplam, okunamayan numara, kesinleşmeyen öğrenci ya da aynı öğrenciye denk gelen iki kâğıt | Nedeni ve ilgili kutunun görüntüsü |
 | **Tamam** | Hiçbiri yoksa | Listede kutuların görüntüsüyle birlikte durur, istenirse düzeltilir |
 
 **Toplam tutmazsa** ya program yanlış okumuştur ya da öğretmen yanlış toplamıştır. Buna öğretmen görüntüye bakarak karar
 verir. Listeye her zaman onaylanan soru puanlarının toplamı yazılır. Kâğıttaki toplam farklıysa satıra "Toplama hatası:
 63 → 68" notu düşülür.
 
-**Toplam tutsa bile** kâğıt yanlış okunmuş olabilir. 1. aşamada bunun iki yolu görüldü ve ikisi için de kontrol eklendi
-(ölçümleri bölüm 7'de):
+**Toplam tutsa bile** kâğıt yanlış okunmuş olabilir. Bunun iki yolu var:
 
 1. **Öğretmenin hatası ile programınki aynı büyüklükte.** 18'in 1'i 8'e değerse program tek rakam görüp 8 okur, yani 10 eksik
-   bulur. Öğretmen de toplarken eldeyi unutup 10 eksik yazdıysa toplam tutar. Bunu yapışık rakam modeli yakalar.
-2. **İki okuma hatası birbirini götürmüş.** 15 + 3 = 18 yerine 16 + 3 = 19 da tutar. Bu yüzden modelin ikinci ihtimallerine
-   bakılır: iki rakamı birden değiştirip toplamı yine tutturan bir okuma, yapılan okumanın en az 10.000'de 1'i kadar olasıysa
-   öğretmene hangi iki kutuya bakacağı söylenir.
+   bulur. Öğretmen de toplarken eldeyi unutup 10 eksik yazdıysa toplam tutar. Bunların çoğunu yapışık rakam modeli yakalar.
+2. **İki okuma hatası birbirini götürmüş.** 15 + 3 = 18 yerine 16 + 2 = 18 de tutar. Son ölçümde 1.000 kâğıdın 1'inde oldu.
+   İlk sürümde bunun için de bir kural vardı; seyrek işe yarayıp kodu zorlaştırdığı için 27 Aralık'ta çıkarıldı.
 
 **Öğrenciyi bulma:** Aynı sınıfın numaraları çoğu zaman yalnızca son hanelerde farklıdır. Bu yüzden tek bir yanlış rakam,
 notu başka bir öğrenciye yazabilir. Program numarayı düz aramak yerine listedeki her öğrenci için modelin hane
@@ -143,72 +142,78 @@ yönden birine dönüktü. **Gerçek kâğıtla henüz deneme yapılmadı; orada
 Numara satırları, okunan 3.240 rakamdan kurulan 60 kişilik, ardışık numaralı sınıflarla hesaplandı. Puan ve numara kontrolü
 birlikte düşünülünce kendiliğinden geçen kâğıdın **%65-68**'e inmesi beklenir; bu bir hesap, ikisi bir arada denenmedi.
 
-### Gerçek kodla ölçüm (1. aşama)
+### Gerçek kodla ölçüm (27 Aralık)
 
-Yukarıdakiler geçici deneme kodunun sonuçlarıydı. 1. aşamada yazılan programın kendisi, daha önce kullanılmamış 2.000 yapay
-kâğıtta çalıştırıldı (yarısı 5, yarısı 10 soruluk). **Bunlar da yapay kâğıt; gerçek kâğıtla ölçüm henüz yapılmadı.**
+Yukarıdakiler geçici deneme kodunun sonuçlarıydı. Programın kendisi, daha önce kullanılmamış 2.000 yapay kâğıtta çalıştırıldı
+(yarısı 5, yarısı 10 soruluk). **Bunlar da yapay kâğıt; gerçek kâğıtla ölçüm henüz yapılmadı.**
 
 | Soru | Kâğıt | Sonuç |
 |---|---|---|
 | Form bulunuyor mu? | 2.000 | Hepsinde |
-| Puan ve toplam kutuları doğru okunuyor mu? | 1.000 | 5 soruluk formda %96,7, 10 soruluk formda %98,3 |
-| Kaç kâğıt kendiliğinden geçiyor? | 1.000 | 5 soruda %76,8, 10 soruda %75,4 |
-| Yanlış okuma fark edilmeden geçiyor mu? | 1.000 | 0 |
-| Öğretmenin 1-10 puanlık toplama hatası yakalanıyor mu? | 500 | 500'ü de |
-| En kötü durum: rakamlar değecek kadar sık yazılmış **ve** öğretmen eldeyi unutup 10 eksik yazmış | 500 | 5 yanlış fark edilmeden geçti; ek kontroller olmasa 46 olacaktı |
+| Puan ve toplam kutuları doğru okunuyor mu? | 1.000 | 5 soruluk formda %96,0, 10 soruluk formda %98,1 |
+| Kaç kâğıt kendiliğinden geçiyor? | 1.000 | 5 soruda %77,8, 10 soruda %79,4 |
+| Yanlış okuma fark edilmeden geçiyor mu? | 1.000 | 1 (iki okuma hatası birbirini götürdü) |
+| Öğretmenin 1-10 puanlık toplama hatası yakalanıyor mu? | 500 | 498'i. İkisinde programın okuma hatası, öğretmenin hatasıyla aynı büyüklükteydi |
+| En kötü durum: rakamlar değecek kadar sık yazılmış **ve** öğretmen eldeyi unutup 10 eksik yazmış | 500 | 3 yanlış fark edilmeden geçti; ikinci CNN olmasa 49 olacaktı |
 
-0 çıkması hiç olmayacağı anlamına gelmez. Bu yüzden "Tamam" satırlarında da kutu görüntüsü durur.
+"Tamam" satırlarında kutu görüntüsünün durması bu yüzden gerekli.
 
-**Ölçüm iki kez yapıldı.** İlkinde 600 kâğıttan 3'ünde yanlış okuma fark edilmeden geçti; üçünde de iki rakam birbirine
-değiyordu. Yapışık rakam modeli bunun üzerine eklendi ve ölçüm yeni kâğıtlarla baştan yapıldı.
+**İkinci CNN neden var?** 1. aşamadaki ilk ölçümde 600 kâğıttan 3'ünde yanlış okuma fark edilmeden geçti; üçünde de iki rakam
+birbirine değiyordu. Yapışık rakam modeli bunun üzerine eklendi.
 
-**Ek kontrollerin bedeli:** Doğru okunmuş kâğıtların bir kısmı da öğretmene soruluyor: kendiliğinden geçenler %78,3'ten
-%76,1'e indi. İkinci ihtimallere bakan kuralın payı ayrıca 300.000 sanal kâğıtta (okunmuş rakamlardan rastgele kurulan) ölçüldü:
+**Sadeleştirme ne değiştirdi?** 27 Aralık'ta kod kısaltılırken eski ve yeni sürüm aynı 2.000 kâğıtta yan yana çalıştırıldı:
 
-| | 5 soruluk | 10 soruluk |
+| | Eski kod | Sadeleşmiş kod |
 |---|---|---|
-| Kural olmadan birbirini götüren hata (10.000 kâğıtta) | 1,5 | 3,2 |
-| Kuralın yakaladığı | %78 | %81 |
-| Doğru okunduğu hâlde sorulan ek kâğıt | %1,0 | %2,0 |
+| Programın kendisi (`form.py`, `oku.py`, `kontrol.py`, `on_isleme.py`) | 847 satır | 319 satır |
+| Doğru okunan puan kutusu (1.000 kâğıt) | %97,5 | %97,4 |
+| Sorulmadan geçen kâğıt (1.000 kâğıt) | %75,9 | %78,6 |
+| Fark edilmeyen yanlış okuma (1.000 kâğıt) | 0 | 1 |
+| Yakalanan toplama hatası (500 kâğıt) | 498 | 498 |
+| En kötü durumda fark edilmeyen yanlış (500 kâğıt) | 7 | 3 |
+| Puanı da öğrencisi de sorulmadan geçen (1.000 kâğıt) | %71,2 | %73,2 |
 
-**Zor fotoğraflar** (koşul başına 40 kâğıt, `05_puan_okuma.ipynb` bölüm 9): Bütün A4 sayfa, çok eğik, kıvrık, keskin gölgeli,
-karanlık ve WhatsApp'tan geçmiş fotoğrafların her birinde 40 formun en az 39'u bulundu; doğru kutu oranı %98,5-98,8. Titreyen elle
-çekilmiş fotoğraflarda 40 formun 35'i bulundu; bulunamayanda program "Yeniden çek" diyor.
+Fark edilmeyen o bir kâğıt, çıkarılan kuralın bedeli: 3 ve 6 yazan iki kutu 5 ve 4 okundu, toplam değişmedi. Eski sürümdeki kural
+bunu yakalıyordu, ama doğru okunmuş birçok kâğıdı da boşuna soruyordu. En kötü durumdaki iyileşme koddan değil, bu arada yeniden
+eğitilen ikinci CNN'den geliyor.
 
 **Kıvrık kâğıt** (300 kâğıt; üçte ikisi ayrıca karanlık, gölgeli, WhatsApp'tan geçmiş ya da titrek): Katlanmış bir kâğıdın ortası
-yukarı aşağı kayar. Bu kayma 4,5 mm'yi geçince kutular yanlış yerden kesiliyor ve anlamsız sayılar okunuyordu. Artık kutuların
-basılı çizgilerine de bakılıyor; en az ikisinin çizgisi yerinde değilse kâğıt okunmuyor.
+yukarı aşağı kayar. Program kutuyu 3 mm'ye kadar kaydırıp basılı çizgisine oturtur.
 
-| Kâğıdın ortası ne kadar kaymış? | Kâğıt | "Çok kıvrık" denen | Titreme yüzünden formu bulunamayan | Okunanlarda doğru kutu |
-|---|---|---|---|---|
-| 4,5 mm'den az | 164 | 1 | 5 | %97,1 |
-| 4,5 - 5 mm | 22 | 12 | 0 | %89,5 |
-| 5 - 9 mm | 114 | 112 | 2 | (okunan yok) |
+| Kâğıdın ortası ne kadar kaymış? | Kâğıt | Formu bulunan | Doğru kutu | Kendiliğinden geçen | Fark edilmeyen yanlış |
+|---|---|---|---|---|---|
+| 3 mm'den az | 91 | 86 | %97,0 | 66 | 0 |
+| 3 - 4,5 mm | 45 | 43 | %96,4 | 31 | 0 |
+| 4,5 - 5 mm | 15 | 15 | %80,8 | 2 | 0 |
+| 5 - 9 mm | 149 | 143 | %36,6 | 0 | 0 |
 
-Okunan 168 kâğıtta fark edilmeden geçen yanlış olmadı.
+Kâğıt çok kıvrıksa kutular yanlış yerden kesiliyor ve okunan sayılar anlamsızlaşıyor. Toplam da tutmadığı için hepsi öğretmene
+soruluyor.
 
-### Öğrenci eşleştirme (3. aşama)
+**Zor fotoğraflar** (gölge, karanlık, WhatsApp, titreme): `05_puan_okuma.ipynb`, bölüm 9.
 
-Yazılan program, daha önce kullanılmamış 1.000 yapay kâğıtta çalıştırıldı. Bu kâğıtlardaki numaraların hanelerinin %98,96'sı,
-numaraların bütünüyle %91,1'i doğru okundu. Okunan hanelerden 60 kişilik, ardışık numaralı sınıflar kuruldu.
+### Öğrenci eşleştirme
+
+Aynı 1.000 kâğıttaki numaraların hanelerinin %98,9'u, numaraların bütünüyle %90,0'ı doğru okundu. Okunan hanelerden 60 kişilik,
+ardışık numaralı sınıflar kuruldu.
 
 | Soru | Sonuç |
 |---|---|
-| Puanı da öğrencisi de sorulmadan geçen kâğıt | %70,5 (hedef en az %60) |
-| Öğrencisi kesin sayılan kâğıt (ilk iki şart) | %93,2 |
-| Yanlış öğrenciye yazılan (ilk iki şart) | %0,39 |
-| Yanlış öğrenciye yazılan (numara listede düz aransaydı) | %1,73 |
+| Puanı da öğrencisi de sorulmadan geçen kâğıt | %73,2 (hedef en az %60) |
+| Öğrencisi kesin sayılan kâğıt (ilk iki şart) | %92,5 |
+| Yanlış öğrenciye yazılan (ilk iki şart) | %0,40 |
+| Yanlış öğrenciye yazılan (numara listede düz aransaydı) | %1,44 |
 
 3. şart, sınıfın bütün kâğıtları birlikte okununca işe yarar. Bu yüzden bütün sınıfın canlandırması ayrıca yapıldı:
 
 | Sınava katılan | Öğrencisi kesin sayılan | Yanlış öğrenciye yazılan |
 |---|---|---|
-| %100 | %92,1 | %0,008 |
-| %90 | %92,4 | %0,033 |
-| %70 | %92,5 | %0,076 |
+| %100 | %92,4 | %0,025 |
+| %90 | %91,9 | %0,032 |
+| %70 | %92,6 | %0,059 |
 
-**Açık kalan durum:** Listede hiç olmayan bir öğrencinin kâğıdı, ilk iki şarta rağmen %3,3 olasılıkla listedeki başka birine
-yazılıyor (düz aramada %1,75). O kişinin kendi kâğıdı da varsa ikisi birden öğretmene sorulur. "Tamam" satırlarında numaranın
+**Açık kalan durum:** Listede hiç olmayan bir öğrencinin kâğıdı, ilk iki şarta rağmen %4,2 olasılıkla listedeki başka birine
+yazılıyor (düz aramada %1,4). O kişinin kendi kâğıdı da varsa ikisi birden öğretmene sorulur. "Tamam" satırlarında numaranın
 görüntüsü ile öğrencinin adı bu yüzden yan yana durur.
 
 **55 kat sınırı** için 150 ve 400 de denendi: yanlış oranında belirgin bir kazanç yoktu, öğretmene sorulan kâğıt arttı. 55 kaldı.
@@ -230,21 +235,26 @@ Diğer seçimler:
 
 ```text
 el-yazisi-rakam-tanima/
-├── baslat.command, baslat.bat → Aracı açar; ilk açılışta paketleri kurar
-├── uygulama.py       → Yalnızca ekran
-├── form.py           → Formun ölçüleri; formu çizer, fotoğrafta bulur, düzeltir, kutulara keser
+├── form.py           → Formu fotoğrafta bulur, düzeltir, kutulara keser
+├── on_isleme.py      → Bir rakamı 28×28'e getirir (ilk aşamadan; ağırlık merkezine ortalama eklendi)
 ├── oku.py            → Işığı eşitler, kutudaki sayıyı rakamlara ayırır, iki CNN ile okur
-├── kontrol.py        → Toplam ve öğrenci kontrolü, kâğıdın son durumu (görüntüyle işi yok)
-├── dosyalar.py       → Sınav tanımı, sınıf listesini okuma, Excel
-├── on_isleme.py      → Var olan dosya; 28×28'e getirme kısmı ayrı fonksiyona alınır, ortalama seçeneği eklenir
-├── deneme_formu_uret.py → Yazdırılacak 5 deneme formunu (PDF) ve doğru değerlerini (CSV) üretir
+├── kontrol.py        → Puanları toplar, yazılan toplamla karşılaştırır (görüntüyle işi yok)
+├── arayuz/
+│   ├── uygulama.py   → Yalnızca ekran
+│   ├── form_ciz.py   → Yazdırılacak boş formu çizer
+│   ├── ogrenci.py    → Öğrenciyi bulma, kâğıdın son durumu
+│   └── dosyalar.py   → Sınav tanımı, sınıf listesini okuma, Excel
+├── baslat.command, baslat.bat → Aracı açar; ilk açılışta paketleri kurar
 ├── 04_model_iyilestirme.ipynb  → Yeni eğitim ve eski modelle karşılaştırma
 ├── 05_puan_okuma.ipynb         → Bir kâğıdın bütün adımları resimlerle
-├── 06_olcum.ipynb              → Gerçek formlardaki sonuçlar
+├── 06_olcum.ipynb              → Gerçek formlardaki sonuçlar (4. aşamada yazılacak)
+├── yapay_ornek/      → Yapay kâğıt ve rakam görüntüsü üretir
 ├── ornekler/formlar/ → Doldurulmuş gerçek formların fotoğrafları ve doğru değerleri (uydurma bilgilerle)
-├── testler/          → Otomatik testler ve yapay kâğıt üretici
 └── sinavlar/         → Sınav tanımları (öğrenci bilgisi içermez, repoya girmez)
 ```
+
+Dersin konusu olan kod kökteki dört dosyada, ekranla ilgili her şey `arayuz/` klasöründe. Kodu denetleyen otomatik testler
+geliştirme sırasında kullanıldı; 27 Aralık'ta repodan çıkarıldı, commit geçmişinde duruyor.
 
 `rakami_hazirla()` varsayılan ayarıyla bugünkü sonucu vermeye devam eder; 01-03 notebook'ları bozulmaz.
 
@@ -295,14 +305,13 @@ uygulaması, üniversitenin not sistemine otomatik giriş, internette yayınlama
 |---|---|
 | Gerçek el yazısında başarı düşer | İlk 5 form 1. aşamanın sonunda denenir; gerekirse ek eğitim yapılır, eğitim ve ölçüm yazıları farklı kişilerden seçilir |
 | Rakamlar birbirine değer | Formda uyarı var. Toplam kontrolü tek başına yetmedi (bölüm 5), bu yüzden yapışık rakam modeli eklendi |
-| Kâğıt katlanmış ya da kıvrık | Kutular basılı çizgilerinden aranır; bulunamazsa yanlış okumak yerine "Düzleştirip yeniden çek" denir (bölüm 7) |
+| Kâğıt katlanmış ya da kıvrık | Kutular basılı çizgilerinden aranır. Çok kıvrıksa okunan sayılar anlamsızlaşır, toplam tutmaz ve öğretmene sorulur (bölüm 7) |
 | iPhone fotoğrafı HEIC biçiminde gelir | Açılamayan dosyada "JPEG olarak kaydet" mesajı gösterilir |
 | Okul ağı telefonla bilgisayarın bağlantısını engeller | Fotoğraflar bilgisayara kabloyla aktarılıp yüklenir |
 
 ## 15. Yapana bırakılanlar
 
-Ekranın renk ve yerleşimi: beyaz kâğıt, mavi tükenmez, kırmızı kalem ve sarı fosforlu kalem. Ayrıntılar:
-[plan_2_arac.md](plan_2_arac.md), "Küçük kararlar".
+Ekranın renk ve yerleşimi: beyaz kâğıt, mavi tükenmez, kırmızı kalem ve sarı fosforlu kalem.
 
 1. aşamada seçilenler: eşikleme 75 ve 15 (denemedeki değerler), aydınlık için 61 piksellik closing, veri çoğaltmada en çok 14
-derece dönme, %14 boyut ve 1 piksel kayma, test aracı pytest.
+derece dönme, %14 boyut ve 1 piksel kayma.

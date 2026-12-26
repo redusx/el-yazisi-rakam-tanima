@@ -53,19 +53,22 @@ Fotoğraf → Formu bul → Düzelt → Kutuları kes → Eşikle → Rakamlara 
 
 | Ne ölçüldü? | Yapay kâğıt | Sonuç |
 |---|---|---|
-| Doğru okunan puan kutusu | 1.000 | **%97,7** |
-| Öğretmene sorulmadan geçen kâğıt | 1.000 | %76,1 (kalanını öğretmen kontrol eder) |
-| Fark edilmeden geçen yanlış okuma | 1.000 | **0** |
-| Yakalanan toplama hatası (1-10 puan) | 500 | 500 |
-| En kötü durumda fark edilmeden geçen yanlış okuma | 500 | 5 |
-| Puanı da öğrencisi de sorulmadan geçen kâğıt (60 kişilik liste) | 1.000 | %70,5 |
+| Doğru okunan puan kutusu | 1.000 | **%97,4** |
+| Öğretmene sorulmadan geçen kâğıt | 1.000 | %78,6 (kalanını öğretmen kontrol eder) |
+| Fark edilmeden geçen yanlış okuma | 1.000 | **1** |
+| Yakalanan toplama hatası (1-10 puan) | 500 | **498** |
+| En kötü durumda fark edilmeden geçen yanlış okuma | 500 | 3 |
+| Puanı da öğrencisi de sorulmadan geçen kâğıt (60 kişilik liste) | 1.000 | %73,2 |
+
+Fark edilmeyen o tek kâğıtta iki okuma hatası birbirini götürdü: 3 ve 6 yazan iki kutu 5 ve 4 okundu, toplam değişmedi. Bu yüzden
+"Tamam" denen kâğıtların görüntüsü de ekranda durur.
 
 En kötü durum: rakamlar birbirine değecek kadar sık yazılmış ve öğretmen de eldeyi unutup 10 eksik toplamış.
 
 **Öğrenciyi bulma:** Aynı sınıfın numaraları çoğu zaman yalnızca son hanelerde farklıdır, tek yanlış rakam notu başkasına yazabilir.
 Araç bu yüzden okunan numarayı listede aramak yerine, listedeki her öğrencinin ne kadar olası olduğunu hesaplar. Ardışık numaralı
-60 kişilik sınıflarda numarayı düz aramak kâğıtların %1,73'ünü yanlış öğrenciye yazıyor, bu kural %0,39'unu. Aynı öğrenciye denk
-gelen iki kâğıt da öğretmene sorulunca oran, bütün sınıfın canlandırmasında en çok %0,08'e iniyor.
+60 kişilik sınıflarda numarayı düz aramak kâğıtların %1,44'ünü yanlış öğrenciye yazıyor, bu kural %0,40'ını. Aynı öğrenciye denk
+gelen iki kâğıt da öğretmene sorulunca oran, bütün sınıfın canlandırmasında en çok %0,06'ya iniyor.
 
 Bu kâğıtları bilgisayar üretti: rakamlar MNIST'in test bölümünden, gölge ve eğiklik sonradan eklendi. **Gerçek kâğıtla ölçüm henüz
 yapılmadı.** Ayrıntılar: [docs/tasarim.md](docs/tasarim.md), bölüm 7
@@ -101,32 +104,41 @@ kaynaklar: [docs/arastirma.md](docs/arastirma.md)
 | Eğik çekilmiş formu düzeltme (perspektif) | Hafta 3'teki döndürmenin devamı |
 | Formun köşelerini bulma (ArUco işaretleri) | Derste yoktu |
 
-## Proje Yapısı
+## Kod Nerede?
+
+Fotoğraftan puana kadar olan işin tamamı **dört kısa dosyada**:
+
+| Dosya | Tek cümleyle işi |
+|---|---|
+| [form.py](form.py) | Fotoğraftaki formu bulur, yamukluğunu düzeltir, kutuları keser |
+| [on_isleme.py](on_isleme.py) | Bir rakamı, CNN'in beklediği 28×28'lik resme dönüştürür |
+| [oku.py](oku.py) | Kutudaki sayıyı rakamlara ayırır, CNN'e sorar, sonucu birleştirir |
+| [kontrol.py](kontrol.py) | Puanları toplar, kâğıtta yazan toplamla karşılaştırır |
+
+Okumaya `oku.py` içindeki `kagidi_oku` fonksiyonundan başlayın: bütün adımlar orada sırayla çağrılır.
 
 ```
 el-yazisi-rakam-tanima/
+├── form.py, on_isleme.py, oku.py, kontrol.py   → Programın kendisi
 ├── 01_on_isleme.ipynb          → Fotoğrafı MNIST formatına (28×28) getiren ön işleme adımları
-├── 02_model_egitimi.ipynb      → MNIST veri setiyle CNN eğitimi (17 Aralık)
-├── 03_tahmin.ipynb             → Kendi el yazısıyla uçtan uca test (18 Aralık)
-├── 04_model_iyilestirme.ipynb  → Modeli iyileştirme, eski modelle karşılaştırma (24 Aralık)
-├── 05_puan_okuma.ipynb         → Sınav formunun adım adım okunması (24 Aralık)
+├── 02_model_egitimi.ipynb      → MNIST veri setiyle CNN eğitimi
+├── 03_tahmin.ipynb             → Kendi el yazısıyla uçtan uca test
+├── 04_model_iyilestirme.ipynb  → Modeli iyileştirme, eski modelle karşılaştırma
+├── 05_puan_okuma.ipynb         → Sınav formunun adım adım okunması
 ├── baslat.command, baslat.bat  → Aracı açar (Mac, Windows)
-├── uygulama.py                 → Öğretmenin kullandığı ekran
-├── form.py                     → Sınav formunu çizer, fotoğrafta bulur, düzeltir, kutulara keser
-├── oku.py                      → Kutulardaki sayıları okur
-├── kontrol.py                  → Toplam tutuyor mu, kâğıt hangi öğrencinin, şüpheli bir şey var mı?
-├── dosyalar.py                 → Sınav tanımı, sınıf listesi ve Excel
-├── on_isleme.py                → Rakamı 28×28'e getiren fonksiyonlar
-├── sentetik_ornek_uret.py      → Test için yapay "kağıt fotoğrafı" üretici
-├── deneme_formu_uret.py        → Yazdırılacak 5 deneme formunu üretir
+├── arayuz/                     → Öğretmenin gördüğü taraf; görüntü işleme yok
+│   ├── uygulama.py             → Ekran (Streamlit)
+│   ├── form_ciz.py             → Yazdırılacak boş formu çizer
+│   ├── ogrenci.py              → Okunan numarayı sınıf listesindeki öğrenciyle eşleştirir
+│   └── dosyalar.py             → Sınav tanımı, sınıf listesi ve Excel
+├── yapay_ornek/                → Denemeler için bilgisayarda kâğıt ve rakam görüntüsü üretir
 ├── ornekler/
 │   ├── sentetik/               → Yapay üretilmiş test görüntüleri
 │   ├── gercek/                 → Telefonla çekilmiş gerçek el yazısı fotoğrafları
 │   └── formlar/                → Deneme formları (PDF) ve yazılacak doğru değerler
-├── testler/                    → Otomatik testler ve yapay sınav kâğıdı üretici
-├── ciktilar/                   → Notebook'ların kaydettiği görseller
-├── docs/                       → Tasarım, uygulama planı ve sorunun araştırması
 ├── model/                      → Eğitilmiş modeller
+├── ciktilar/                   → Notebook'ların kaydettiği görseller
+├── docs/                       → Tasarım ve sorunun araştırması
 └── .streamlit/                 → Ekranın renkleri ve ayarları
 ```
 
@@ -145,10 +157,10 @@ Sonraki açılışlarda internet gerekmez.
 - **Mac'te Apple işlemci (M1 ve sonrası) gerekir**, çünkü kullanılan TensorFlow sürümünün Intel işlemcili Mac paketi yok.
 - `baslat.command` hiçbir şeyin kurulu olmadığı bir klasörde baştan denendi. `baslat.bat` **henüz Windows'ta denenmedi**.
 - **Fotoğrafları doğrudan telefondan yüklemek için** araç
-  `python -m streamlit run uygulama.py --server.address=0.0.0.0` ile açılır ve telefonda ekrana yazılan "Network URL" adresine
+  `python -m streamlit run arayuz/uygulama.py --server.address=0.0.0.0` ile açılır ve telefonda ekrana yazılan "Network URL" adresine
   girilir. Dikkat: bu sırada aynı ağdaki başkaları da adrese ulaşabilir, telefonda yapılanlar da bilgisayardaki sayfada görünmez.
 
-### Notebook'lar ve testler için
+### Notebook'lar için
 
 ```bash
 conda create --name dgc_proje python=3.10 -y
@@ -159,8 +171,6 @@ python -m ipykernel install --user --name dgc_proje
 
 Ardından notebook'ları sırasıyla (01 → 05) Jupyter'de açıp `dgc_proje` çekirdeğiyle çalıştırın. Eğitilmiş modeller repoda
 olduğu için 03 ve 05, eğitim notebook'ları çalıştırılmadan da açılabilir.
-
-Testler: `python -m pytest`
 
 **Gerçek formla denemek için:** `ornekler/formlar/deneme_formlari.pdf` yazdırılıp doldurulur. Her sayfanın fotoğrafı `form_1.jpg`,
 `form_2.jpg` … adıyla aynı klasöre konur ve 05 notebook'unun 10. bölümü çalıştırılır.
@@ -228,22 +238,29 @@ yazı stillerinde (kıvrık 4, çizgili 7) hata olasılığı artar.
   - Çoğaltılmış veriyle yeniden eğitim: MNIST testinde **%98,78 → %99,17**
   - Birbirine değen rakamları fark eden ikinci, küçük bir CNN
 - `05_puan_okuma.ipynb`: bir kâğıdın bütün adımları, zor fotoğraflar (gölge, karanlık, WhatsApp) ve gerçek form denemesi
-- Ölçerken bulunan ve düzeltilen dört sorun:
+- Ölçerken bulunan ve düzeltilen üç sorun:
   - **Keskin gölge ve karanlık:** Gölgenin kenarı yazı sanılıyordu. Eşiklemeden önce görüntü, kâğıdın closing ile bulunan
     aydınlığına bölünüyor.
   - **Kıvrık kâğıt ve titrek fotoğraf:** Kutular bazen yanlış yerden kesiliyordu. Program artık her kutunun karşılıklı iki basılı
-    çizgisini birlikte arıyor; bulamazsa "Kâğıt çok kıvrık. Düzleştirip yeniden çek." diyor.
+    çizgisini birlikte arıyor.
   - **Birbirine değen rakamlar:** 18, değen uçları yüzünden 8 okundu; öğretmenin toplama hatası da aynı büyüklükte olduğu için
-    toplam tuttu. İkinci CNN bunu yakalıyor.
-  - **Birbirini götüren iki okuma hatası:** Modelin ikinci ihtimallerine bakan bir kural eklendi.
+    toplam tuttu. İkinci CNN bunların çoğunu yakalıyor.
 
 ### 5. Aşama (25 Aralık): Öğretmenin kullanacağı araç
 - `uygulama.py`: tarayıcıda açılan ekran. Şüpheli kutu kırmızı kalemle daire içine alınıyor, modelin emin olmadığı kutu fosforlu
   kalemle boyanıyor; öğretmen onaylıyor ya da düzeltiyor
-- `kontrol.py`: kâğıdı sınıf listesindeki öğrenciyle eşleştiren kural; aynı öğrenciye iki kâğıt denk gelirse öğretmene soruluyor
+- `ogrenci.py`: kâğıdı sınıf listesindeki öğrenciyle eşleştiren kural; aynı öğrenciye iki kâğıt denk gelirse öğretmene soruluyor
 - `dosyalar.py`: sınav tanımı, sınıf listesini okuma ve Excel çıktısı. Kontrol edilmemiş satırda toplam boş kalıyor
 - `baslat.command` ve `baslat.bat`: çift tıklayınca gerekeni kurup aracı açan dosyalar
 - Denerken bulunan ve düzeltilen iki sorun:
   - **Son yazılan puan kayboluyordu:** Öğretmen puanı yazıp hemen "Sınavı kaydet"e basınca eski değer kaydediliyordu.
   - **Yanlış okumayı onaylatan düğme:** Toplam tutmadığında öne çıkan mavi düğme "toplama hatası var" diyordu, oysa program
     yanlış okumuş da olabilir. Artık önce "Sayılar kâğıttakiyle aynı mı?" diye soruluyor, düğme de öne çıkmıyor.
+
+### 6. Aşama (27 Aralık): Kodu sadeleştirme
+- Fotoğraftan puana giden kod dört dosyada toplandı ve 847 satırdan 319 satıra indi. Ekran ve Excel ile ilgili her şey `arayuz/`
+  klasörüne ayrıldı.
+- Az işe yarayan kurallar çıkarıldı. Bunlardan biri, birbirini götüren iki okuma hatasını yakalayan kuraldı: böyle bir hata
+  1.000 kâğıtta bir görülüyor, kural ise kodun en zor anlaşılan parçasıydı.
+- 04 ve 05 notebook'ları yeni kodla baştan çalıştırıldı; yukarıdaki sonuç tablosu yeni kodla, yeni üretilen kâğıtlarda ölçüldü.
+  Eski kod da aynı kâğıtlarda çalıştırıldı, sonuçlar neredeyse aynı (karşılaştırma: [docs/tasarim.md](docs/tasarim.md), bölüm 7).

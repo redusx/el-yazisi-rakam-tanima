@@ -1,7 +1,7 @@
 # Yapay sınav kâğıdı üretici
 #
 # Gerçek kâğıtlar gelene kadar formu okuyan kodu denemek için kullanılır:
-#   - Form, programın kendi çizdiği formdur (form.py).
+#   - Form, programın kendi çizdiği formdur (arayuz/form_ciz.py).
 #   - Rakamlar MNIST'ten alınır; "test" bölümündekileri model eğitimde görmemiştir.
 #   - Fotoğraf; eğiklik, gölge, gürültü, hafif kıvrılma ve dönme ile gerçeğe benzetilir.
 # Gerçek kâğıdın yerini tutmaz: gerçek el yazısı ve telefon fotoğrafı daha zordur.
@@ -9,7 +9,8 @@
 import cv2
 import numpy as np
 
-import form
+from arayuz.form_ciz import form_ciz
+from form import kutu_yerleri
 
 KAGIT = 243      # kâğıdın gri değeri (tam beyaz değil)
 SAYFA_EN = 2100  # A4 genişliği, 10 piksel = 1 mm
@@ -158,8 +159,8 @@ def rastgele_kagit(soru_sayisi, rng, rakamlar, hane_sayisi=9, toplam_farki=0, sa
               "yazilan_toplam": sum(puanlar) + toplam_farki,
               "ogrenci_no": "".join(str(r) for r in rng.integers(0, 10, hane_sayisi))}
 
-    kagit = form.form_ciz(en_yuksek, hane_sayisi)
-    yerler = form.kutu_yerleri(soru_sayisi, hane_sayisi)
+    kagit = form_ciz(en_yuksek, hane_sayisi)
+    yerler = kutu_yerleri(soru_sayisi, hane_sayisi)
     for kutu, rakam in zip(yerler["numara"], gercek["ogrenci_no"]):
         sayi_yaz(kagit, kutu, rakam, rakamlar, rng, kalin=kalin)
     for kutu, puan in zip(yerler["puan"] + [yerler["toplam"]], puanlar + [gercek["yazilan_toplam"]]):

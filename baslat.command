@@ -62,4 +62,4 @@ if [ -z "$python" ]; then
 fi
 
 echo "Puan okuyucu tarayıcıda açılıyor. İşin bitince bu pencereyi kapat."
-"$python" -m streamlit run uygulama.py || dur "Araç açılamadı. Yukarıdaki hata satırlarına bak."
+"$python" -m streamlit run arayuz/uygulama.py || dur "Araç açılamadı. Yukarıdaki hata satırlarına bak."

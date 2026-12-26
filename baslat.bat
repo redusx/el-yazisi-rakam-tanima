@@ -32,7 +32,7 @@ copy /y requirements.txt .ortam\kurulan.txt >nul
 
 :ac
 echo Puan okuyucu tarayicida aciliyor. Isin bitince bu pencereyi kapat.
-%PYTHON% -m streamlit run uygulama.py
+%PYTHON% -m streamlit run arayuz\uygulama.py
 if errorlevel 1 pause
 exit /b
 

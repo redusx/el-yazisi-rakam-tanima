@@ -13,9 +13,10 @@ import os
 import openpyxl
 from openpyxl.styles import Alignment, Font, PatternFill
 
-from kontrol import BITTI, KAGIT_YOK, TOPLAMA_HATASI, durum_yazisi
+from ogrenci import BITTI, KAGIT_YOK, TOPLAMA_HATASI, durum_yazisi
 
-SINAV_KLASORU = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sinavlar")
+PROJE_KLASORU = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SINAV_KLASORU = os.path.join(PROJE_KLASORU, "sinavlar")
 
 
 class DosyaHatasi(Exception):

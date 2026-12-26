@@ -1,10 +1,9 @@
 # Sınav kâğıdı puan okuyucu: öğretmenin kullandığı ekran
 #
 # Açmak için baslat.command (Mac) ya da baslat.bat (Windows) dosyasına çift tıklanır.
-# Elle:  python -m streamlit run uygulama.py
+# Elle:  python -m streamlit run arayuz/uygulama.py
 #
-# Bu dosyada kural yok: kâğıdı oku.py okur, geçip geçmeyeceğine kontrol.py karar verir, dosyaları
-# dosyalar.py okuyup yazar. Burası yalnızca gösterir ve düğmeleri dinler.
+# Bu dosyada görüntü işleme yok: kâğıdı ana klasördeki oku.py okur. Burası gösterir ve düğmeleri dinler.
 #
 # Streamlit'te her tıklamada bu dosya baştan sona yeniden çalışır. Unutulmaması gerekenler (okunmuş
 # kâğıtlar, öğretmenin kararları) st.session_state'te, yani bellekte durur ve sayfa kapanınca silinir.
@@ -13,6 +12,7 @@ import hashlib
 import io
 import os
 import re
+import sys
 import traceback
 
 import cv2
@@ -20,11 +20,14 @@ import numpy as np
 import streamlit as st
 from PIL import Image, ImageDraw
 
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # ana klasördeki oku.py bulunabilsin
+
 import dosyalar
 import form
+import form_ciz
 import oku
-from kontrol import (BASKA_FORM, BITTI, TAMAM, YENIDEN_CEK, durum_yazisi, eksik_ogrenciler, kagitlari_degerlendir,
-                     karari_kontrol_et)
+from kontrol import BASKA_FORM, TAMAM, YENIDEN_CEK
+from ogrenci import BITTI, durum_yazisi, eksik_ogrenciler, kagitlari_degerlendir, karari_kontrol_et
 
 FOTOGRAF_TURLERI = ["jpg", "jpeg", "png", "heic", "heif"]  # HEIC okunamaz, ama ne yapılacağı söylenir
 YENI_SINAV = "Yeni sınav tanımla"
@@ -86,7 +89,7 @@ def form_hazirla(sinavlar: dict) -> None:
 def yeni_sinav() -> None:
     sol, orta, sag = st.columns([2, 1, 1])
     sol.text_input("Sınavın adı", key="yeni_ad", placeholder="Örneğin: Görüntü İşleme Final 2026")
-    soru_sayisi = orta.number_input("Soru sayısı", 1, form.EN_COK_SORU, 5, key="yeni_soru_sayisi")
+    soru_sayisi = orta.number_input("Soru sayısı", 1, form_ciz.EN_COK_SORU, 5, key="yeni_soru_sayisi")
     hane_sayisi = sag.number_input("Öğrenci numarası kaç hane?", 4, 12, 9, key="yeni_hane_sayisi")
 
     st.markdown("Her soru en fazla kaç puan?")
@@ -96,7 +99,7 @@ def yeni_sinav() -> None:
                      for i, sutun in enumerate(st.columns(soru_sayisi, gap="xsmall", wrap=False))]
 
     st.caption(f"Sınavın toplamı {sum(en_yuksek)} puan. Kâğıda basılacak form böyle görünür:")
-    st.image(form.form_ciz(en_yuksek, hane_sayisi), width="stretch")
+    st.image(form_ciz.form_ciz(en_yuksek, hane_sayisi), width="stretch")
     st.button("Sınavı kaydet", type="primary", on_click=sinavi_kaydet)
     if hata := st.session_state.pop("sinav_hatasi", None):
         st.error(hata)
@@ -135,10 +138,10 @@ def kayitli_sinav(sinav: dict) -> None:
 
 @st.cache_data(show_spinner=False)
 def form_dosyalari(en_yuksek: tuple, hane_sayisi: int) -> tuple:
-    goruntu = form.form_ciz(list(en_yuksek), hane_sayisi)
+    goruntu = form_ciz.form_ciz(list(en_yuksek), hane_sayisi)
     pdf, png = io.BytesIO(), io.BytesIO()
-    form.pdf_kaydet([form.a4_sayfasi(goruntu)], pdf)
-    form.png_kaydet(goruntu, png)
+    form_ciz.pdf_kaydet([form_ciz.a4_sayfasi(goruntu)], pdf)
+    form_ciz.png_kaydet(goruntu, png)
     return pdf.getvalue(), png.getvalue()
 
 
@@ -220,12 +223,14 @@ def modelleri_hazirla() -> dict:
 
 def fotografi_oku(veri: bytes, sinav: dict, modeller: dict) -> dict:
     """Bir fotoğrafı okur, ekranda gösterilecek görüntülerini hazırlar."""
+    # Fotoğraf diske yazılmadan, bellekte gri görüntüye çevrilir
+    gri = cv2.imdecode(np.frombuffer(veri, np.uint8), cv2.IMREAD_GRAYSCALE) if veri else None
+    if gri is None:
+        neden = "Dosya açılamadı. Fotoğrafı JPEG olarak kaydedip yeniden yükle."
+        return {"okuma": {"durum": YENIDEN_CEK, "nedenler": [neden]}, "resimler": {}}
     try:
-        gri = form.fotograf_coz(veri)
         okuma = oku.kagidi_oku(gri, sinav["en_yuksek"], sinav["hane_sayisi"], modeller)
-    except form.FormBulunamadi as hata:  # dosya açılamadı
-        return {"okuma": {"durum": YENIDEN_CEK, "nedenler": [str(hata)]}, "resimler": {}}
-    except Exception:                    # beklenmeyen bir hata tek kâğıtta kalsın, ötekileri durdurmasın
+    except Exception:  # beklenmeyen bir hata tek kâğıtta kalsın, ötekileri durdurmasın
         traceback.print_exc()
         return {"okuma": {"durum": YENIDEN_CEK, "nedenler": ["Fotoğraf okunamadı. Yeniden çek."]}, "resimler": {}}
     if "kutular" in okuma:
@@ -442,7 +447,7 @@ def kagit_resimleri(okuma: dict) -> dict:
     puan_satiri = kutular["puan"] + [kutular["toplam"]]
 
     for kutu in kutular["numara"] + puan_satiri:
-        if kutu["guven"] is not None and kutu["guven"] < DUSUK_GUVEN:
+        if any(p.max() < DUSUK_GUVEN for p in kutu["olasiliklar"]):
             fosforla(sayfa, kutu["yer"])
     for sira in okuma["supheli_kutular"]:
         daire_ciz(sayfa, puan_satiri[sira]["yer"])
