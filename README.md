@@ -49,7 +49,7 @@ Her şey öğretmenin bilgisayarında çalışır: fotoğraflar, sınıf listesi
 Fotoğraf → Formu bul → Düzelt → Kutuları kes → Eşikle → Rakamlara ayır → 28×28 → CNN → Toplamı kontrol et
 ```
 
-**Durum:** Araç baştan sona çalışıyor. Sırada gerçek kâğıtlarla ölçüm ve öğretmenlerin denemesi var.
+**Durum:** Araç baştan sona çalışıyor. İlk 5 gerçek form denendi. Sırada daha çok gerçek kâğıtla ölçüm ve öğretmenlerin denemesi var.
 
 | Ne ölçüldü? | Yapay kâğıt | Sonuç |
 |---|---|---|
@@ -70,8 +70,19 @@ Araç bu yüzden okunan numarayı listede aramak yerine, listedeki her öğrenci
 60 kişilik sınıflarda numarayı düz aramak kâğıtların %1,44'ünü yanlış öğrenciye yazıyor, bu kural %0,40'ını. Aynı öğrenciye denk
 gelen iki kâğıt da öğretmene sorulunca oran, bütün sınıfın canlandırmasında en çok %0,06'ya iniyor.
 
-Bu kâğıtları bilgisayar üretti: rakamlar MNIST'in test bölümünden, gölge ve eğiklik sonradan eklendi. **Gerçek kâğıtla ölçüm henüz
-yapılmadı.** Ayrıntılar: [docs/tasarim.md](docs/tasarim.md), bölüm 7
+Bu kâğıtları bilgisayar üretti: rakamlar MNIST'in test bölümünden, gölge ve eğiklik sonradan eklendi. Ayrıntılar: [docs/tasarim.md](docs/tasarim.md), bölüm 7
+
+**Gerçek kâğıtla ilk deneme:** Elle doldurulup telefonla çekilen 5 form, kod değiştirilmeden okutuldu.
+
+| Ne ölçüldü? (28 Aralık) | 5 gerçek form |
+|---|---|
+| Bulunup düzeltilen form | 5 / 5 (ikisi yan çekilmiş, üçünde gölge var) |
+| Doğru okunan puan ve toplam kutusu | **32 / 35** (%91,4) |
+| Doğru okunan öğrenci numarası hanesi | **45 / 45** |
+| Fark edilmeden geçen yanlış okuma | **0** (üç yanlış da öğretmene soruldu) |
+| Bilerek konan toplama hatası (76 yerine 67) | Yakalandı |
+
+5 form küçük bir sayıdır ve hepsi mavi kalemle dolduruldu; bu bir ilk denemedir, genel başarı oranı değildir.
 
 Adım adım, resimlerle: [05_puan_okuma.ipynb](05_puan_okuma.ipynb) · Tasarım: [docs/tasarim.md](docs/tasarim.md)
 

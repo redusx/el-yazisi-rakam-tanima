@@ -1,7 +1,7 @@
 # Tasarım: Sınav Kâğıdı Puan Okuyucu
 
 > **Durum:** onaylandı (24 Aralık 2026) · 1., 2. ve 3. aşamanın kodu yazıldı (25 Aralık), kod
-> sadeleştirildi (27 Aralık) · gerçek formla deneme bekleniyor
+> sadeleştirildi (27 Aralık) · 5 gerçek formla ilk deneme yapıldı (28 Aralık)
 > **Sorunun kaynakları:** [arastirma.md](arastirma.md)
 
 ## 1. Ne yapacağız, neden?
@@ -123,7 +123,7 @@ geçmez. Öğretmen numaraya bakıp kendisi seçer.
 
 Koda başlamadan önce geçici bir denemeyle fikrin işleyip işlemediğine bakıldı. Formlar bilgisayarda üretildi: rakamlar
 MNIST'in, modelin eğitimde görmediği test bölümünden alındı; fotoğraflar eğik, gölgeli, gürültülü, hafif kıvrık ve dört
-yönden birine dönüktü. **Gerçek kâğıtla henüz deneme yapılmadı; orada sonucun düşmesi bekleniyor.**
+yönden birine dönüktü. Gerçek kâğıtla ilk deneme bu bölümün sonunda.
 
 ![Ön denemeden bir örnek: üstte yapay fotoğraf, altta düzeltilmiş form](gorseller/on_deneme.jpg)
 
@@ -145,7 +145,7 @@ birlikte düşünülünce kendiliğinden geçen kâğıdın **%65-68**'e inmesi 
 ### Gerçek kodla ölçüm (27 Aralık)
 
 Yukarıdakiler geçici deneme kodunun sonuçlarıydı. Programın kendisi, daha önce kullanılmamış 2.000 yapay kâğıtta çalıştırıldı
-(yarısı 5, yarısı 10 soruluk). **Bunlar da yapay kâğıt; gerçek kâğıtla ölçüm henüz yapılmadı.**
+(yarısı 5, yarısı 10 soruluk). **Bunlar da yapay kâğıt.**
 
 | Soru | Kâğıt | Sonuç |
 |---|---|---|
@@ -218,6 +218,29 @@ görüntüsü ile öğrencinin adı bu yüzden yan yana durur.
 
 **55 kat sınırı** için 150 ve 400 de denendi: yanlış oranında belirgin bir kazanç yoktu, öğretmene sorulan kâğıt arttı. 55 kaldı.
 
+### Gerçek kâğıtla ilk deneme (28 Aralık)
+
+`ornekler/formlar/` klasöründeki 5 form elle dolduruldu, telefonla çekildi ve WhatsApp'tan geçti. Kod ve ayarlar değiştirilmedi.
+
+| Ne ölçüldü? (28 Aralık) | 5 gerçek form |
+|---|---|
+| Bulunup düzeltilen form | 5 / 5 (ikisi yan çekilmiş, üçünde gölge var) |
+| Doğru okunan puan ve toplam kutusu | **32 / 35** (%91,4) |
+| Doğru okunan öğrenci numarası hanesi | **45 / 45** |
+| Fark edilmeden geçen yanlış okuma | **0** (üç yanlış da öğretmene soruldu) |
+| Bilerek konan toplama hatası (76 yerine 67) | Yakalandı |
+
+Yanlış okunan üç kutu:
+
+| Kutu | Yazan | Okunan | Neden? | Nasıl fark edildi? |
+|---|---|---|---|---|
+| Form 1, Soru 1 | 12 | 112 | Kalem atlamış, 1 iki parçaya bölünmüş | 20 sınırını aşıyor, toplam tutmuyor |
+| Form 1, Soru 4 | 20 | 4 | 2 ile 0 birbirine değiyor | İkinci CNN değdiğini söyledi, toplam tutmuyor |
+| Form 3, Toplam | 45 | 15 | Dar yazılmış 4, 1'e benzetildi | Toplam tutmuyor |
+
+İki form (2 ve 5) "Tamam", üçü "Kontrol et" oldu; 4. formdaki soru zaten bilerek konan toplama hatasıydı. Bu 5 form ayar için
+ayrılmış küçük bir denemedir ve hepsi mavi kalemle yazıldı. Asıl ölçüm 11. bölümdeki 20 formla yapılacak.
+
 ## 8. Yaklaşımlar ve seçimler
 
 | Yaklaşım | Artısı | Eksisi |
@@ -287,7 +310,7 @@ tutmazsa sonuç olduğu gibi yazılır.
 
 | Aşama | Yapılacak | Bitince elde ne olur? |
 |---|---|---|
-| 1. Okuma (kod bitti, 5 gerçek form bekleniyor) | Form, okuma, toplam kontrolü, yeni model, 04 ve 05 notebook'ları; ardından 5 gerçek formla ilk deneme | Bir fotoğraftan puanlar ve kontrol sonucu |
+| 1. Okuma (bitti) | Form, okuma, toplam kontrolü, yeni model, 04 ve 05 notebook'ları; ardından 5 gerçek formla ilk deneme | Bir fotoğraftan puanlar ve kontrol sonucu |
 | 2. Araç (yazıldı) | Web ekranı, Excel, çift tıklamayla açılan başlatma dosyası (Mac'te denenir), kurulum tarifi | Öğretmenin kullanabileceği araç |
 | 3. Öğrenci (2. aşamayla birlikte yazıldı) | Sınıf listesi ve öğrenci eşleştirme | Adlı not listesi |
 | 4. Ölçüm | 20 gerçek form, süre karşılaştırması, öğretmen görüşmeleri, 06 notebook'u, README ve sunum | Ölçülmüş sonuçlar |
