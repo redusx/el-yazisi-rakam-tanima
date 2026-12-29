@@ -42,6 +42,7 @@ STIL = """<style>
    Streamlit'in 128 piksellik alt sınırını küçültüyoruz ki 10 soru yan yana sığsın */
 [class*="st-key-puanlar_"] [data-testid="stColumn"] { min-width: 4rem; }
 [class*="st-key-puanlar_"] [data-testid="stNumberInput"] input { font-size: 1.35rem; font-weight: 600; text-align: center; }
+[class*="st-key-puanlar_"] [data-testid="stNumberInputClearButton"],
 [class*="st-key-puanlar_"] [data-testid="stNumberInputStepDown"],
 [class*="st-key-puanlar_"] [data-testid="stNumberInputStepUp"] { display: none; }
 /* Streamlit'in çevrilemeyen İngilizce yazıları: gizle ya da yerine Türkçesini koy */
@@ -385,7 +386,10 @@ def puanlari_sor(kagit: dict, satir: dict, en_yuksek: list) -> tuple:
         for i, (sutun, baslik, deger) in enumerate(zip(sutunlar, basliklar, satir["puanlar"] + [satir["yazilan_toplam"]])):
             if resimler:
                 sutun.image(resimler[i], width="stretch")
-            degerler.append(sutun.number_input(baslik, 0, None, deger, step=1, key=f"puan_{kimlik}_{i}",
+            # Okunan değeri buradan veriyoruz: number_input'a verseydik, silinen kutuya kendiliğinden geri gelirdi
+            anahtar = f"puan_{kimlik}_{i}"
+            st.session_state.setdefault(anahtar, deger)
+            degerler.append(sutun.number_input(baslik, 0, None, None, step=1, key=anahtar,
                                                label_visibility="collapsed" if resimler else "visible"))
     return degerler[:-1], degerler[-1]
 
