@@ -1,36 +1,19 @@
-# El Yazısı Rakam Tanıma
+# Sınav Kâğıdı Puan Okuyucu
 
 **Dijital Görüntü Çözümleme dersi final projesi**
 
-Kağıda elle yazılmış bir rakamın fotoğrafını alıp **klasik görüntü işleme** yöntemleriyle temizleyen,
-ardından **Evrişimli Sinir Ağı (CNN)** ile hangi rakam olduğunu tahmin eden bir sistem.
+Öğretmen soru puanlarını ve toplamı hazır bir forma elle yazıyor. Araç formun telefonla çekilmiş fotoğrafından puanları okuyor,
+topluyor, kâğıtta yazan toplamla karşılaştırıyor ve sınıfın not listesini Excel olarak veriyor. Amaç, elle toplarken ve not
+girerken yapılan hataları yakalamak.
 
-```
-Fotoğraf → Gri seviye → Eşikleme → Morfolojik temizlik → En büyük parça → Kırpma → Kalınlaştırma → 28×28 → CNN → Tahmin
-```
-
-## Sonuçlar
-
-| Veri | Doğruluk |
-|---|---|
-| MNIST test seti (10.000 görüntü) | **%98,78** |
-| Sentetik test görüntüleri (10) | 10/10 |
-| Telefonla çekilmiş gerçek el yazısı fotoğrafları (10) | **9/10** |
-
-![Gerçek fotoğraflarda tahminler](ciktilar/gercek_tahminler.png)
-
-## Sınav Kâğıdı Puan Okuyucu
-
-Rakam tanıma sistemi, öğretmenlerin kullanabileceği bir araca dönüştü. Öğretmen soru puanlarını ve toplamı hazır bir forma
-yazıyor. Araç formun fotoğrafından puanları okuyor, topluyor, kâğıtta yazan toplamla karşılaştırıyor ve sınıfın not listesini
-Excel olarak veriyor.
+Fotoğraf **klasik görüntü işleme** ile temizleniyor, rakamları bir **Evrişimli Sinir Ağı (CNN)** okuyor.
 
 ![Aracın ekranı: toplamı yanlış yazılmış bir kâğıt](docs/gorseller/ekran.png)
 
 Ekrandaki kâğıtta puanların toplamı 63, ama öğretmen 64 yazmış. Araç toplam kutusunu kırmızı kalemle daire içine alıp öğretmene
 soruyor. Emin olmadığı hiçbir notu listeye kendiliğinden yazmıyor.
 
-### Nasıl Kullanılır?
+## Nasıl Kullanılır?
 
 1. **Aç:** Mac'te `baslat.command`, Windows'ta `baslat.bat` dosyasına çift tıkla ([kurulum](#kurulum-ve-çalıştırma)). Araç tarayıcıda açılır.
 2. **Sınavı tanımla:** Adını, soru sayısını ve her sorunun en yüksek puanını yaz. Formu indirip sınavın ilk sayfasının başına koy.
@@ -41,7 +24,7 @@ soruyor. Emin olmadığı hiçbir notu listeye kendiliğinden yazmıyor.
 
 Her şey öğretmenin bilgisayarında çalışır: fotoğraflar, sınıf listesi ve notlar internete gönderilmez, diske de kaydedilmez.
 
-### Nasıl Çalışır?
+## Nasıl Çalışır?
 
 ![Solda fotoğraf, sağda düzeltilmiş form ve okunan puanlar](ciktilar/puan_okuma.png)
 
@@ -50,6 +33,26 @@ Fotoğraf → Formu bul → Düzelt → Kutuları kes → Eşikle → Rakamlara 
 ```
 
 **Durum:** Araç baştan sona çalışıyor. İlk 5 gerçek form denendi. Sırada daha çok gerçek kâğıtla ölçüm ve öğretmenlerin denemesi var.
+
+## Sonuçlar
+
+### Gerçek kâğıtla ilk deneme
+
+Elle doldurulup telefonla çekilen 5 form, kod değiştirilmeden okutuldu.
+
+| Ne ölçüldü? (28 Aralık) | 5 gerçek form |
+|---|---|
+| Bulunup düzeltilen form | 5 / 5 (ikisi yan çekilmiş, üçünde gölge var) |
+| Doğru okunan puan ve toplam kutusu | **32 / 35** (%91,4) |
+| Doğru okunan öğrenci numarası hanesi | **45 / 45** |
+| Fark edilmeden geçen yanlış okuma | **0** (üç yanlış da öğretmene soruldu) |
+| Bilerek konan toplama hatası (76 yerine 67) | Yakalandı |
+
+5 form küçük bir sayıdır ve hepsi mavi kalemle dolduruldu; bu bir ilk denemedir, genel başarı oranı değildir.
+
+Hangi kutuda ne yazıyordu, program ne okudu: [ornekler/sonuc_kontrolu.pdf](ornekler/sonuc_kontrolu.pdf)
+
+### Bilgisayarda üretilen 1.000 kâğıt
 
 | Ne ölçüldü? | Yapay kâğıt | Sonuç |
 |---|---|---|
@@ -72,21 +75,21 @@ gelen iki kâğıt da öğretmene sorulunca oran, bütün sınıfın canlandırm
 
 Bu kâğıtları bilgisayar üretti: rakamlar MNIST'in test bölümünden, gölge ve eğiklik sonradan eklendi. Ayrıntılar: [docs/tasarim.md](docs/tasarim.md), bölüm 7
 
-**Gerçek kâğıtla ilk deneme:** Elle doldurulup telefonla çekilen 5 form, kod değiştirilmeden okutuldu.
+### Tek rakam okuma (projenin ilk hâli)
 
-| Ne ölçüldü? (28 Aralık) | 5 gerçek form |
+Proje, kâğıttaki tek bir rakamı tanıyan bir sistem olarak başladı. Puan okuyucu bunun üzerine kuruldu.
+
+| Veri | Doğruluk |
 |---|---|
-| Bulunup düzeltilen form | 5 / 5 (ikisi yan çekilmiş, üçünde gölge var) |
-| Doğru okunan puan ve toplam kutusu | **32 / 35** (%91,4) |
-| Doğru okunan öğrenci numarası hanesi | **45 / 45** |
-| Fark edilmeden geçen yanlış okuma | **0** (üç yanlış da öğretmene soruldu) |
-| Bilerek konan toplama hatası (76 yerine 67) | Yakalandı |
+| MNIST test seti (10.000 görüntü), ilk model | %98,78 |
+| MNIST test seti (10.000 görüntü), şimdi kullanılan model | **%99,17** |
+| Telefonla çekilmiş el yazısı rakamlar (10 fotoğraf), ilk model | 9/10 |
 
-5 form küçük bir sayıdır ve hepsi mavi kalemle dolduruldu; bu bir ilk denemedir, genel başarı oranı değildir.
+![Gerçek fotoğraflarda tahminler](ciktilar/gercek_tahminler.png)
 
 Adım adım, resimlerle: [05_puan_okuma.ipynb](05_puan_okuma.ipynb) · Tasarım: [docs/tasarim.md](docs/tasarim.md)
 
-### Sorunun Dayandığı Araştırma
+## Sorunun Dayandığı Araştırma
 
 | Bulgu | Kaynak |
 |---|---|
@@ -129,7 +132,7 @@ Fotoğraftan puana kadar olan işin tamamı **dört kısa dosyada**:
 Okumaya `oku.py` içindeki `kagidi_oku` fonksiyonundan başlayın: bütün adımlar orada sırayla çağrılır.
 
 ```
-el-yazisi-rakam-tanima/
+sinav-kagidi-puan-okuyucu/
 ├── form.py, on_isleme.py, oku.py, kontrol.py   → Programın kendisi
 ├── 01_on_isleme.ipynb          → Fotoğrafı MNIST formatına (28×28) getiren ön işleme adımları
 ├── 02_model_egitimi.ipynb      → MNIST veri setiyle CNN eğitimi
@@ -146,7 +149,9 @@ el-yazisi-rakam-tanima/
 ├── ornekler/
 │   ├── sentetik/               → Yapay üretilmiş test görüntüleri
 │   ├── gercek/                 → Telefonla çekilmiş gerçek el yazısı fotoğrafları
-│   └── formlar/                → Deneme formları (PDF) ve yazılacak doğru değerler
+│   ├── formlar/                → 5 gerçek form: boş hâli (PDF), doldurulmuş fotoğrafları, yazılan değerler
+│   ├── deneme_sinavi/          → Aracı denemek için: bilgisayarda üretilmiş 12 kâğıt ve uydurma sınıf listesi
+│   └── sonuc_kontrolu.pdf      → Kâğıtta yazan ile programın okuduğu, yan yana
 ├── model/                      → Eğitilmiş modeller
 ├── ciktilar/                   → Notebook'ların kaydettiği görseller
 ├── docs/                       → Tasarım ve sorunun araştırması
@@ -171,6 +176,14 @@ Sonraki açılışlarda internet gerekmez.
   `python -m streamlit run arayuz/uygulama.py --server.address=0.0.0.0` ile açılır ve telefonda ekrana yazılan "Network URL" adresine
   girilir. Dikkat: bu sırada aynı ağdaki başkaları da adrese ulaşabilir, telefonda yapılanlar da bilgisayardaki sayfada görünmez.
 
+### Hazır örneklerle denemek için
+
+1. Aracı aç, adını yazıp sınavı kaydet. Soru sayısı (5), puanlar (20'şer) ve numara uzunluğu (9 hane) hazır gelir.
+2. **Sınavdan sonra: kâğıtları oku** sekmesinde `ornekler/deneme_sinavi/` klasöründeki 12 fotoğrafı ve `sinif_listesi.xlsx` dosyasını seç.
+   Aralarında toplaması yanlış, köşesi kesik, gölgeli ve iki kez çekilmiş kâğıtlar var.
+3. Gerçek kâğıt için `ornekler/formlar/` klasöründeki `form_1.jpg` - `form_4.jpg` aynı sınavla okunur. `form_5.jpg` 10 soruludur:
+   onun için 10 soruluk ayrı bir sınav tanımla.
+
 ### Notebook'lar için
 
 ```bash
@@ -183,8 +196,9 @@ python -m ipykernel install --user --name dgc_proje
 Ardından notebook'ları sırasıyla (01 → 05) Jupyter'de açıp `dgc_proje` çekirdeğiyle çalıştırın. Eğitilmiş modeller repoda
 olduğu için 03 ve 05, eğitim notebook'ları çalıştırılmadan da açılabilir.
 
-**Gerçek formla denemek için:** `ornekler/formlar/deneme_formlari.pdf` yazdırılıp doldurulur. Her sayfanın fotoğrafı `form_1.jpg`,
-`form_2.jpg` … adıyla aynı klasöre konur ve 05 notebook'unun 10. bölümü çalıştırılır.
+**Kendi formunla denemek için:** `ornekler/formlar/deneme_formlari.pdf` yazdırılıp doldurulur, her sayfanın fotoğrafı aynı klasördeki
+`form_1.jpg`, `form_2.jpg` … dosyalarının yerine konur, yazılan değerler `dogru_degerler.csv` dosyasına girilir ve 05 notebook'unun
+10. bölümü çalıştırılır.
 
 ## İlerleme Günlüğü
 
@@ -275,3 +289,9 @@ yazı stillerinde (kıvrık 4, çizgili 7) hata olasılığı artar.
   1.000 kâğıtta bir görülüyor, kural ise kodun en zor anlaşılan parçasıydı.
 - 04 ve 05 notebook'ları yeni kodla baştan çalıştırıldı; yukarıdaki sonuç tablosu yeni kodla, yeni üretilen kâğıtlarda ölçüldü.
   Eski kod da aynı kâğıtlarda çalıştırıldı, sonuçlar neredeyse aynı (karşılaştırma: [docs/tasarim.md](docs/tasarim.md), bölüm 7).
+
+### 7. Aşama (28 Aralık): Gerçek kâğıtla ilk deneme
+- 5 form elle dolduruldu, telefonla çekildi ve kod değiştirilmeden okutuldu: 35 kutunun 32'si doğru, yanlış okunan üç kutu da
+  öğretmene soruldu
+- Yanlışların nedenleri: kalemin atlamasıyla ikiye bölünen 1, birbirine değen 2 ile 0, dar yazılmış 4
+  (ayrıntı: [docs/tasarim.md](docs/tasarim.md), bölüm 7)

@@ -257,7 +257,7 @@ Diğer seçimler:
 ## 9. Dosyalar
 
 ```text
-el-yazisi-rakam-tanima/
+sinav-kagidi-puan-okuyucu/
 ├── form.py           → Formu fotoğrafta bulur, düzeltir, kutulara keser
 ├── on_isleme.py      → Bir rakamı 28×28'e getirir (ilk aşamadan; ağırlık merkezine ortalama eklendi)
 ├── oku.py            → Işığı eşitler, kutudaki sayıyı rakamlara ayırır, iki CNN ile okur
