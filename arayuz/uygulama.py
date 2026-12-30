@@ -380,6 +380,8 @@ def puanlari_sor(kagit: dict, satir: dict, en_yuksek: list) -> tuple:
     genislikler = [kutu[2] + 8 for kutu in [*yerler["puan"], yerler["toplam"]]]
     bosluk = form.EN - sum(genislikler) - 200
 
+    if resimler:
+        st.markdown("Yanlış okunan sayıyı kutuya tıklayıp düzelt.")
     degerler = []
     with st.container(key=f"puanlar_{kimlik}"):
         sutunlar = st.columns(genislikler + ([bosluk] if bosluk > 60 else []), gap="xsmall", wrap=False)
@@ -419,7 +421,7 @@ def onay_dugmesi(kimlik: str, karar: dict) -> bool:
     if None in (toplam, yazilan) or toplam == yazilan:
         return st.button("Onayla", type="primary", key=ad)
     # Toplam tutmuyor: program yanlış okumuş olabilir. Düğme öne çıkmasın, öğretmen önce sayılara baksın.
-    return st.button(f"Sayılar aynı, toplama hatası var: {toplam} olarak kaydet", key=ad)
+    return st.button(f"Kâğıtta da böyle yazıyor, toplamı {toplam} olarak kaydet", key=ad)
 
 
 # --- Geçen kâğıtlar ---
